@@ -27,12 +27,21 @@ canvas:active{cursor:grabbing}
 #title em{display:block;font-size:1.75em;line-height:1.05;color:#ffa9c8}
 #hint{bottom:calc(env(safe-area-inset-bottom) + 5vh);font-size:clamp(18px,2.5vh,24px);color:#e9bccd}
 @media (min-aspect-ratio:1/1){#title{left:6vw;right:auto;top:34vh;text-align:left;font-size:clamp(20px,4.2vh,44px)}}
+#sky{top:calc(env(safe-area-inset-top) + 7vh);padding:0 8vw;font-size:clamp(26px,4vh,44px);line-height:1.12;font-style:italic;color:#ffc4d9;transition-duration:2.4s}
+#hint{bottom:calc(env(safe-area-inset-bottom) + 5vh + 64px)}
+#bar{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 4vh);display:flex;justify-content:center;pointer-events:none}
+#bar button{font:20px/1 'Instrument Serif',Georgia,serif;color:#ffe3ed;background:rgba(48,12,38,.72);border:1px solid rgba(255,169,200,.45);border-radius:99px;padding:14px 26px;min-height:48px;cursor:pointer;pointer-events:auto;box-shadow:0 0 26px rgba(255,90,150,.22);transition:background .25s,box-shadow .25s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#bar button:hover{background:rgba(96,22,66,.85);box-shadow:0 0 36px rgba(255,90,150,.45)}
+#bar button:focus-visible{outline:2px solid #ffc4d9;outline-offset:3px}
+#bar button[hidden]{display:none}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Une rose faite de « je t'aime » en 143 langues"></canvas>
 <div id="title" class="txt">J'ai codé une rose qui te dit<em>« je t'aime »</em>en 143 langues.</div>
 <div id="hint" class="txt">Touche-la. Approche-toi.</div>
+<div id="sky" class="txt" aria-live="polite">Telle la voie lactée qui glisse dans l'espace</div>
+<div id="bar"><button id="boom" hidden>Faire exploser la rose</button><button id="reset" hidden>Reformer la rose</button></div>
 <script>
 const LOVE=`Je t'aime|I love you|Te quiero|Ti amo|Eu te amo|Ich liebe dich|Ik hou van jou|Ek het jou lief|Jeg elsker dig|Jeg elsker deg|Eg elskar deg|Jag älskar dig|Ég elska þig|Eg elski teg|Minä rakastan sinua|Ma armastan sind|Es tevi mīlu|Aš tave myliu|Kocham cię|Miluji tě|Ľúbim ťa|Ljubim te|Volim te|Волим те|Те сакам|Обичам те|Я тебя люблю|Я тебе кохаю|Я цябе кахаю|Te iubesc|Szeretlek|Të dua|Σ' αγαπώ|Seni seviyorum|Səni sevirəm|Мен сені сүйемін|Мен сени сүйөм|Men seni sevaman|Men seni söýýärin|Мин сине яратам|Мин һине яратам|مەن سېنى سۆيىمەن|Би чамд хайртай|Ես սիրում եմ քեզ|მიყვარხარ|אני אוהב אותך|أحبك|دوستت دارم|زه له تا سره مینه لرم|Ez ji te hez dikim|خۆشم دەوێیت|مجھے تم سے محبت ہے|मुझे तुमसे प्यार है|আমি তোমাকে ভালোবাসি|মই তোমাক ভাল পাওঁ|હું તને પ્રેમ કરું છું|ਮੈਨੂੰ ਤੇਰੇ ਨਾਲ ਪਿਆਰ ਹੈ|माझं तुझ्यावर प्रेम आहे|म तिमीलाई माया गर्छु|ମୁଁ ତୁମକୁ ଭଲ ପାଏ|நான் உன்னை காதலிக்கிறேன்|నేను నిన్ను ప్రేమిస్తున్నాను|ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ|ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു|මම ඔයාට ආදරෙයි|ฉันรักเธอ|ຂ້ອຍຮັກເຈົ້າ|ខ្ញុំស្រលាញ់អ្នក|ချစ်တယ်|Anh yêu em|Aku cinta kamu|Saya cintakan awak|Aku tresna kowe|Abdi bogoh ka anjeun|Mahal kita|Gihigugma ko ikaw|Ay-ayaten ka|Palangga ta ka|Kaluguran daka|我爱你|我鍾意你|愛してる|사랑해|Kuv hlub koj|Nakupenda|Ngiyakuthanda|Ndiyakuthanda|Ngiyakutsandza|Kea u rata|Ke a go rata|Ndza ku rhandza|Ndinokuda|Ndimakukonda|Ndagukunda|Nkwagala|Nalingi yo|Ina sonki|Mo nífẹ̀ẹ́ rẹ|A hụrụ m gị n'anya|Me dɔ wo|Melɔ̃ wò|Dama la bëgg|N b'i fɛ|Waan ku jeclahay|Sin jaalladha|እወድሻለሁ|Tiako ianao|Mwen renmen ou|Mi aim aou|Mo kontan twa|T'estimo|Quérote|Quiérote|Maite zaitut|T'aimi|Da garout a ran|Ti tengu caru|Te voglio bene|Rwy'n dy garu di|Mo ghrá thú|Tha gaol agam ort|Ech hunn dech gär|Ik hâld fan dy|איך האָב דיך ליב|Te amo|Mi amas vin|Inħobbok|E aroha ana au ki a koe|Aloha wau iā ʻoe|Ou te alofa iā te oe|ʻOku ou ʻofa ʻiate koe|Ua here vau ia oe|Au domoni iko|Kuyayki|Rohayhu|Nimitztlazohtla|In yaakumech|Munsmawa|ᓇᒡᓕᒋᕙᒋᑦ|Ayóó ánííníshní|ᎬᎨᏳᎢ|Ḥemmleɣ-kem|Asavakkit`.split('|');
 console.assert(LOVE.length===143&&new Set(LOVE).size===143,'langues:',LOVE.length,new Set(LOVE).size);
@@ -45,7 +54,16 @@ const mix=(a,b,t)=>a+(b-a)*t,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),smooth
 
 /* ---------- shaders ---------- */
 const PLACE=`
-uniform float uBloom,uTime,uForm;
+uniform float uBloom,uTime,uForm,uBoom;
+vec3 rand3(float n){return fract(sin(vec3(n*127.1+1.3,n*269.5+4.1,n*419.2+7.7))*43758.5453);}
+// place d'un mot ou d'un pétale dans la voie lactée (spirale à deux bras, qui tourne)
+vec3 galaxy(float n){
+  vec3 h=rand3(n),g=rand3(n+3.37);
+  float r=.2+5.6*pow(h.x,.85),a=step(.5,h.y)*3.1416+r*.85+(g.x+g.y-1.)*1.1+uTime*.07;
+  vec3 p=vec3(cos(a)*r,(h.z+g.z-1.)*(.3+.9*exp(-r*.75))+.05*sin(uTime*.5+n*60.),sin(a)*r);
+  return vec3(p.x*.9-p.y*.43,p.x*.43+p.y*.9,p.z);
+}
+vec3 spin(vec3 v,vec3 k,float a){float c=cos(a);return v*c+cross(k,v)*sin(a)+k*dot(k,v)*(1.-c);}
 vec3 petal(vec3 q,vec4 P){
   float s=q.x,t=q.y,L=P.y,a3=abs(s*s*s);
   float o=clamp(uBloom*1.4-(1.-L)*.4,0.,1.);
@@ -64,8 +82,19 @@ vec3 petal(vec3 q,vec4 P){
 vec3 place(vec3 q,vec4 P){
   vec3 p=P.y<0.?q:petal(q,P);
   float k=p.y+2.8;p.x+=sin(uTime*.7+p.y*.5)*.0035*k*k;p.z+=cos(uTime*.53)*.0025*k*k;
+  if(uBoom>0.){
+    vec3 h=rand3(P.w+5.1);float t=max(uBoom-(P.y<0.?.1:h.x*.3),0.),e=1.-exp(-2.2*t);
+    if(P.y<0.)p+=normalize(p-vec3(0.,.3,0.)+vec3(.001))*e*.9;
+    else{ // chaque pétale s'envole d'un bloc en tournoyant
+      vec3 g=petal(vec3(0.,.6,0.),P),d=normalize(g-vec3(0.,.35,0.)+(h-.5)*.7);
+      vec3 c=mix(g+d*e*(1.1+1.7*h.y),galaxy(P.w),smoothstep(.7,6.5,t));
+      p=c+spin(p-g,normalize(h-.5+vec3(.01)),e*(1.+2.*h.z)+smoothstep(0.,3.,t)*uTime*.12)*mix(1.,.44,smoothstep(.5,6.,t));
+    }
+  }
   return p;
 }
+// 0 = encore sur le pétale, 1 = mot libre dans la voie lactée
+float loose(float n,vec4 P){return P.y>=0.&&n<.3?0.:smoothstep(.15+n*1.5,4.3+n*2.2,uBoom);}
 vec3 hash3(float n){return fract(sin(vec3(n,n+1.7,n+3.1)*vec3(43758.5,22578.1,19642.3))*vec3(1.,1.3,1.7));}
 float formed(float n,float y){return smoothstep(0.,1.,clamp(uForm*2.2-fract(n*7.31)*.55-(y+2.6)*.17,0.,1.));}
 vec3 scatter(float n,float e){
@@ -77,7 +106,7 @@ precision highp float;
 layout(location=0)in vec3 aPos;layout(location=1)in vec4 aP;layout(location=2)in vec4 aC;
 uniform mat4 uVP;${PLACE}
 out vec4 vC;out float vE;
-void main(){vec3 p=place(aPos,aP);vE=formed(.5,p.y);vC=aC;gl_Position=uVP*vec4(p,1.);}`;
+void main(){vec3 p=place(aPos,aP);vE=formed(.5,uBoom>0.?0.:p.y);if(aP.y<0.)vE*=1.-smoothstep(.05,1.1,uBoom);vC=aC;gl_Position=uVP*vec4(p,1.);}`;
 const FS_FILL=`#version 300 es
 precision highp float;in vec4 vC;in float vE;out vec4 o;
 void main(){if(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5)>vE*1.05-.04)discard;o=vec4(vC.rgb,1.);}`;
@@ -89,14 +118,20 @@ uniform mat4 uVP;uniform vec3 uEye;${PLACE}
 out vec2 vUV;out vec4 vC;flat out float vSum;
 void main(){
   vec3 p=place(aPos,aP),m=place(aMid,aP);
-  float e=formed(aC.a,m.y);
+  float e=uBoom>0.?1.:formed(aC.a,m.y),k=loose(aC.a,aP);
   vUV=aUV.xy;vSum=aUV.z;
-  if(aP.y>=0.){vec4 A=uVP*vec4(m,1.),B=uVP*vec4(place(aMid+vec3(0.,.02,0.),aP),1.);
+  if(aP.y>=0.&&k<.5){vec4 A=uVP*vec4(m,1.),B=uVP*vec4(place(aMid+vec3(0.,.02,0.),aP),1.);
     if(B.y/B.w<A.y/A.w){vUV=vec2(aUV.z-vUV.x,aUV.w-vUV.y);}}
   p+=(scatter(aC.a,e)-m)*(1.-e);
+  if(k>0.){ // le mot libre se tourne vers l'oeil
+    vec3 X=normalize(vec3(uVP[0][0],uVP[1][0],uVP[2][0])),Y=normalize(vec3(uVP[0][1],uVP[1][1],uVP[2][1]));
+    float z=mix(.5,3.4,pow(fract(aC.a*917.),9.));
+    p=mix(p,galaxy(aC.a)+(X*(aUV.x-aUV.z*.5)+Y*(aUV.w*.5-aUV.y))*z,k);
+  }
   vec3 d=uEye-p;p+=normalize(d)*min(.012,length(d)*.1);
   float tw=.82+.3*sin(uTime*1.3+aC.a*80.);
-  vC=vec4(aC.rgb*tw,smoothstep(0.,.25,uForm*2.-aC.a*.5));
+  float hu=fract(aC.a*531.);vec3 sky=hu<.4?vec3(1.,.55,.75):hu<.7?vec3(.72,.6,1.):hu<.9?vec3(1.,.9,.93):vec3(1.,.78,.5);
+  vC=vec4(mix(aC.rgb,sky*(.45+.75*pow(fract(aC.a*917.),3.)),k)*tw,smoothstep(0.,.25,uForm*2.-aC.a*.5));
   gl_Position=uVP*vec4(p,1.);
 }`;
 const FS_WORD=`#version 300 es
@@ -117,7 +152,7 @@ void main(){
   if(aMid.y>1.5){ // ruban de poussière
     float a=aPos.x+uTime*.22;p=vec3(cos(a)*aPos.y,aPos.z+sin(a*1.)*.25,sin(a)*aPos.y);al=smoothstep(.5,1.,uForm)*(.4+.6*sin(uTime*2.+aC.a*90.));
   }else if(aMid.y>.5){p=aPos;al=.35+.65*pow(.5+.5*sin(uTime*(.6+aC.a)+aC.a*70.),3.);}
-  else{p=place(aPos,aP);float e=formed(aC.a,p.y);p=mix(scatter(aC.a,e),p,e);
+  else{p=place(aPos,aP);float e=uBoom>0.?1.:formed(aC.a,p.y);p=mix(scatter(aC.a,e),p,e);p=mix(p,galaxy(aC.a+.5),loose(aC.a,aP));
     vec3 d=uEye-p;p+=normalize(d)*min(.016,length(d)*.1);al=.45+.55*sin(uTime*2.+aC.a*99.);al*=smoothstep(0.,.2,uForm)*smoothstep(.7,2.4,length(d));}
   gl_Position=uVP*vec4(p,1.);
   gl_PointSize=clamp(aMid.x*uPx/gl_Position.w,1.,aMid.y>.5&&aMid.y<1.5?40.:9.*uPx/900.+2.);
@@ -142,8 +177,9 @@ const FS_BLUR=`#version 300 es
 precision highp float;in vec2 v;uniform sampler2D uTex;uniform vec2 uD;uniform float uCut;out vec4 o;
 void main(){vec3 s=vec3(0.);float w=0.;for(int i=-6;i<=6;i++){float k=exp(-float(i*i)/14.);vec3 c=texture(uTex,v+uD*float(i)).rgb;s+=max(c-uCut,0.)*k;w+=k;}o=vec4(s/w,1.);}`;
 const FS_OUT=`#version 300 es
-precision highp float;in vec2 v;uniform sampler2D uTex,uB1,uB2;out vec4 o;
+precision highp float;in vec2 v;uniform sampler2D uTex,uB1,uB2;uniform vec3 uFl;out vec4 o;
 void main(){vec3 c=texture(uTex,v).rgb+texture(uB1,v).rgb*.85+texture(uB2,v).rgb*.95;
+  vec2 l=(v-vec2(.5,uFl.y))*vec2(uFl.z,1.);c+=vec3(1.,.42,.62)*uFl.x*exp(-dot(l,l)*9.);
   c=1.-exp(-c*2.3);vec2 q=v-.5;o=vec4(c*(1.-dot(q,q)*.55),1.);}`;
 function prog(vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}
   gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
@@ -236,7 +272,14 @@ function resize(){
 // temps, yaw, pitch, distance, hauteur visée, décalage vers le fond
 const KEYS=[[0,.4,.05,6.6,-.75,0],[8,1.1,.2,5.1,-.72,0],[13,1.8,.42,5.2,-.4,0],[19,2.6,1.28,3.3,.35,0],[25,3,1.0,1.75,.75,.45],[33,3.7,.9,1.35,.75,.5],[39,4.6,.9,3.4,.2,0],[47,7.3832,.2,5.1,-.72,0]];
 function auto(T){if(T>47)T=8+(T-8)%39;let i=0;while(i<KEYS.length-2&&T>KEYS[i+1][0])i++;const a=KEYS[i],b=KEYS[i+1],k=smooth(a[0],b[0],T);return a.slice(1).map((v,j)=>mix(v,b[j+1],k))}
-let cam=auto(0),user=null,lastTouch=-1e9,ease=1;
+let cam=auto(0),camT=0,user=null,lastTouch=-1e9,ease=1;
+let boom=0,blown=false,flash=0,ready=false;
+// repart vers la caméra automatique sans faire plusieurs tours
+const relax=a=>{user=null;ease=0;cam[0]=a[0]+((cam[0]-a[0]+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI};
+const buttons=()=>{$('boom').hidden=!ready||blown;$('reset').hidden=!blown};
+let skyYaw=0;
+$('boom').onclick=()=>{blown=true;flash=matchMedia('(prefers-reduced-motion:reduce)').matches?0:1;skyYaw=cam[0];user=null;ease=0;lastTouch=performance.now();$('hint').classList.remove('on');buttons();$('reset').focus({preventScroll:true})};
+$('reset').onclick=()=>{blown=false;camT=8;relax(auto(camT));buttons();$('boom').focus({preventScroll:true})};
 const ptr=new Map();let pinch=0;
 const grab=()=>{if(!user)user=cam.slice();lastTouch=performance.now();$('hint').classList.remove('on')};
 const zoom=f=>{grab();user[2]=clamp(user[2]*f,.6,7);const z=smooth(3.6,1,user[2]);user[3]=mix(user[3],mix(-.6,.5,z),.12);user[4]=.5*z};
@@ -265,21 +308,24 @@ async function main(){
   const at=atlas(),G=build(at.cells);
   const pF=prog(VS_FILL,FS_FILL),pW=prog(VS_WORD,FS_WORD),pP=prog(VS_PT,FS_PT),pB=prog(VS_Q,FS_BG),pL=prog(VS_Q,FS_BLUR),pO=prog(VS_Q,FS_OUT),empty=gl.createVertexArray();
   const jump=+(location.hash.match(/t=([\d.]+)/)||[])[1]||0,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let T=calm?Math.max(jump,8):jump,last=performance.now(),slow=0,frames=0,camT=T;cam=auto(T);
+  let T=calm?Math.max(jump,8):jump,last=performance.now(),slow=0,frames=0;camT=T;cam=auto(T);
   const quad=()=>{gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3)};
   // triangle plein écran : VertexID 0,1,2 -> (0,0),(2,0),(0,2)
   const bind=(i,t,u)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(u,i)};
-  const set=(p,M)=>{gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.uVP,false,M.m);gl.uniform1f(p.u.uTime,T);gl.uniform1f(p.u.uForm,smooth(0,1,clamp(T/5.5))*1.0+clamp((T-5)/2)*.6);gl.uniform1f(p.u.uBloom,smooth(2.6,9,T));if(p.u.uEye)gl.uniform3fv(p.u.uEye,M.e)};
+  const set=(p,M)=>{gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.uVP,false,M.m);gl.uniform1f(p.u.uTime,T);gl.uniform1f(p.u.uBoom,boom);gl.uniform1f(p.u.uForm,smooth(0,1,clamp(T/5.5))*1.0+clamp((T-5)/2)*.6);gl.uniform1f(p.u.uBloom,smooth(2.6,9,T));if(p.u.uEye)gl.uniform3fv(p.u.uEye,M.e)};
   function frame(now){
     requestAnimationFrame(frame);
     const raw=(now-last)/1000,dt=Math.min(raw,.05);last=now;T+=dt;
     if(T>3&&raw<.25){frames++;slow+=raw;if(frames===60){if(slow/60>.034&&dpr>1)dpr=Math.max(1,dpr*.75);frames=0;slow=0}}
     resize();
-    if(user&&now-lastTouch>9000&&!ptr.size){const a=auto(camT);user=null;ease=0;cam[0]=a[0]+((cam[0]-a[0]+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI}
-    if(!user&&!(calm&&T>8.1))camT+=dt;ease=Math.min(1,ease+dt/5);
-    const goal=user||auto(camT),k=user?1-Math.exp(-dt*9):ease>=1?1:1-Math.exp(-dt*(1+ease*ease*14));
+    if(user&&now-lastTouch>9000&&!ptr.size){if(blown){skyYaw=cam[0];user=null;ease=0}else relax(auto(camT))}
+    boom=blown?Math.min(7,boom+dt):Math.max(0,boom-dt*2.6);flash*=Math.exp(-dt*3.2);skyYaw+=dt*.025;
+    if(!ready&&T>9){ready=true;buttons()}
+    if(!user&&!blown&&!(calm&&T>8.1))camT+=dt;ease=Math.min(1,ease+dt/5);
+    const goal=user||(blown?[skyYaw,.5,5.2,0,0]:auto(camT)),k=user?1-Math.exp(-dt*9):ease>=1?1:1-Math.exp(-dt*(1+ease*ease*14));
     cam=cam.map((v,i)=>mix(v,goal[i],k));
     $('title').classList.toggle('on',T>.6&&T<8.5);if(!user&&lastTouch<0)$('hint').classList.toggle('on',T>9.5&&T<17);
+    $('sky').classList.toggle('on',blown&&boom>1.4);
     const{w,h}=RT,M=matrix(w/h);
     gl.bindFramebuffer(gl.FRAMEBUFFER,RT.ms);gl.viewport(0,0,w,h);gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.useProgram(pB.p);gl.uniform3f(pB.u.uCam,cam[0],cam[1],w/h);gl.uniform1f(pB.u.uTime,T);quad();
@@ -292,7 +338,8 @@ async function main(){
     gl.useProgram(pL.p);
     const pass=(src,dst,x,y,cut)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,dst.f);gl.viewport(0,0,dst.w,dst.h);bind(0,src.t,pL.u.uTex);gl.uniform2f(pL.u.uD,x/dst.w,y/dst.h);gl.uniform1f(pL.u.uCut,cut);quad()};
     pass(RT.main,RT.a1,.7,0,.16);pass(RT.a1,RT.b1,0,.7,0);pass(RT.b1,RT.a2,1,0,0);pass(RT.a2,RT.b2,0,1,0);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.useProgram(pO.p);bind(0,RT.main.t,pO.u.uTex);bind(1,RT.b1.t,pO.u.uB1);bind(2,RT.b2.t,pO.u.uB2);quad();
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.useProgram(pO.p);bind(0,RT.main.t,pO.u.uTex);bind(1,RT.b1.t,pO.u.uB1);bind(2,RT.b2.t,pO.u.uB2);
+    {const m=M.m,y=.45,q=m[7]*y+m[15];gl.uniform3f(pO.u.uFl,flash*.9,(m[5]*y+m[13])/q*.5+.5,w/h)}quad();
   }
   resize();requestAnimationFrame(frame);
 }
